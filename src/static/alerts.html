@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alerts &amp; Staff — Nagpur Parking</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --tile: #f4f4f5;
+      --nav-bg: rgba(255, 255, 255, 0.85);
+      --ink: #09090b;
+      --muted: #71717a;
+      --border: rgba(9, 9, 11, 0.08);
+      --brand: #0d9488;
+      --green: #059669;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --amber: #d97706;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+    }
+    html.dark {
+      --bg: #09090b;
+      --surface: #111114;
+      --tile: #18181b;
+      --nav-bg: rgba(17, 17, 20, 0.85);
+      --ink: #fafafa;
+      --muted: #a1a1aa;
+      --border: rgba(255, 255, 255, 0.09);
+      --brand: #14b8a6;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+
+    .topbar { position: sticky; top: 0; z-index: 20; background: var(--nav-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 20px; }
+    .topbar-inner { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 800; font-size: 0.9rem; display: grid; place-items: center; }
+    .brand h1 { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.02em; }
+
+    .nav { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .nav a { color: var(--muted); text-decoration: none; padding: 6px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; }
+    .nav a:hover { color: var(--ink); background: var(--tile); }
+    .nav a.active { color: var(--ink); background: var(--tile); }
+    .nav a.driver-pill { background: var(--ink); color: var(--bg); margin-left: 6px; }
+    .theme-btn { background: var(--tile); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 24px 20px 44px; }
+    .page-head { margin-bottom: 18px; }
+    .page-head h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .page-head p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .card-head h3 { font-size: 0.94rem; font-weight: 600; }
+
+    .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+    .GREEN { background: var(--green-bg); color: var(--green); }
+    .AMBER { background: var(--amber-bg); color: var(--amber); }
+
+    .alert-item { padding: 10px 0; border-top: 1px solid var(--border); font-size: 0.8rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 0.78rem; }
+
+    .form-col { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    input { background: var(--tile); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 0.82rem; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-brand { background: var(--brand); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .btn-outline { background: var(--tile); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/dashboard">
+        <div class="brand-mark">P</div>
+        <h1>Nagpur Parking</h1>
+      </a>
+      <nav class="nav">
+        <a href="/dashboard">Overview</a>
+        <a href="/cameras">Cameras</a>
+        <a class="active" href="/alerts">Alerts &amp; Staff</a>
+        <a href="/architecture">Architecture &amp; Cost</a>
+        <a class="driver-pill" href="/">Driver App ↗</a>
+        <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <h2>Alerts &amp; Warden Notifications</h2>
+      <p>Blocked-gate alerts and quick Telegram notifications for traffic wardens.</p>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-head">
+          <h3>Live Gate &amp; Lane Alerts</h3>
+        </div>
+        <div id="alerts-list" class="muted">Loading alerts...</div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>Warden Telegram Bot</h3>
+          <span class="status-pill AMBER" id="tg-badge">Not Connected</span>
+        </div>
+        <p class="muted" style="margin-bottom:12px">
+          Drivers use the mobile app or corner signs. Staff can connect Telegram here for instant gate alerts and quick "open" or "full" updates.
+        </p>
+        <div class="form-col">
+          <input id="tg-token" type="password" placeholder="Telegram Bot Token" />
+          <input id="tg-chat" type="text" placeholder="Warden Group or Chat ID" />
+        </div>
+        <div class="actions" style="margin-bottom:12px">
+          <button class="btn-brand" onclick="saveTelegram()">Save</button>
+          <button class="btn-outline" onclick="testTelegram()">Test Alert</button>
+          <button class="btn-outline" onclick="syncTelegram()">Check Messages</button>
+        </div>
+        <div id="tg-log" class="muted">No messages sent yet.</div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle("dark", dark);
+      document.getElementById("theme-btn").textContent = dark ? "Light" : "Dark";
+      localStorage.setItem("np_theme", dark ? "dark" : "light");
+    }
+    function toggleTheme() {
+      applyTheme(!document.documentElement.classList.contains("dark"));
+    }
+    if (localStorage.getItem("np_theme") === "dark") applyTheme(true);
+
+    async function refreshAlerts() {
+      const res = await fetch("/api/lanes");
+      const data = await res.json();
+      const merged = [
+        ...(data.reports || []).map(r => ({
+          title: `Resident • ${r.lane_name}`,
+          detail: r.note,
+          meta: `${r.time}`
+        })),
+        ...(data.auto_alerts || []).map(a => ({
+          title: `Camera • ${a.lane_name}`,
+          detail: a.message,
+          meta: `${a.time}`
+        }))
+      ];
+      const el = document.getElementById("alerts-list");
+      el.innerHTML = merged.length === 0
+        ? `<div class="muted">All driveways clear.</div>`
+        : merged.map(item => `
+            <div class="alert-item">
+              <div><strong>${item.title}</strong> — ${item.detail}</div>
+              <div class="muted">${item.meta}</div>
+            </div>
+          `).join("");
+    }
+
+    async function saveTelegram() {
+      const token = document.getElementById("tg-token").value.trim();
+      const chat_id = document.getElementById("tg-chat").value.trim();
+      if (!token || !chat_id) return;
+      await fetch("/api/telegram/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, chat_id })
+      });
+      refreshTelegram();
+    }
+
+    async function testTelegram() {
+      await fetch("/api/telegram/test", { method: "POST" });
+      refreshTelegram();
+    }
+
+    async function syncTelegram() {
+      await fetch("/api/telegram/sync", { method: "POST" });
+      refreshTelegram();
+    }
+
+    async function refreshTelegram() {
+      const res = await fetch("/api/telegram/status");
+      const data = await res.json();
+      const badge = document.getElementById("tg-badge");
+      badge.className = "status-pill " + (data.configured ? "GREEN" : "AMBER");
+      badge.textContent = data.configured ? "Connected" : "Not Connected";
+      const logEl = document.getElementById("tg-log");
+      logEl.innerHTML = data.alerts.length === 0
+        ? `<div class="muted">No messages sent yet.</div>`
+        : data.alerts.slice(0, 6).map(a => `
+            <div class="alert-item">
+              <div>${a.text}</div>
+              <div class="muted">${a.time} • ${a.delivered}</div>
+            </div>
+          `).join("");
+    }
+
+    refreshAlerts();
+    refreshTelegram();
+    setInterval(refreshAlerts, 2500);
+    setInterval(refreshTelegram, 4000);
+  </script>
+</body>
+</html>

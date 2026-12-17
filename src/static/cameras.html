@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cameras — Nagpur Parking</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --tile: #f4f4f5;
+      --nav-bg: rgba(255, 255, 255, 0.85);
+      --ink: #09090b;
+      --muted: #71717a;
+      --border: rgba(9, 9, 11, 0.08);
+      --brand: #0d9488;
+      --green: #059669;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --amber: #d97706;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --red: #dc2626;
+      --red-bg: rgba(239, 68, 68, 0.12);
+    }
+    html.dark {
+      --bg: #09090b;
+      --surface: #111114;
+      --tile: #18181b;
+      --nav-bg: rgba(17, 17, 20, 0.85);
+      --ink: #fafafa;
+      --muted: #a1a1aa;
+      --border: rgba(255, 255, 255, 0.09);
+      --brand: #14b8a6;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+
+    .topbar { position: sticky; top: 0; z-index: 20; background: var(--nav-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 20px; }
+    .topbar-inner { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 800; font-size: 0.9rem; display: grid; place-items: center; }
+    .brand h1 { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.02em; }
+
+    .nav { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .nav a { color: var(--muted); text-decoration: none; padding: 6px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; }
+    .nav a:hover { color: var(--ink); background: var(--tile); }
+    .nav a.active { color: var(--ink); background: var(--tile); }
+    .nav a.driver-pill { background: var(--ink); color: var(--bg); margin-left: 6px; }
+    .theme-btn { background: var(--tile); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 44px; }
+    .page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .page-head h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; }
+    .seg-btn { border: none; background: transparent; color: var(--muted); padding: 5px 11px; border-radius: 7px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+    .seg-btn.active { background: var(--ink); color: var(--bg); }
+
+    .cam-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 14px; }
+    .cam-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .cam-head { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .cam-head h3 { font-size: 0.92rem; font-weight: 700; }
+    .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .GREEN { background: var(--green-bg); color: var(--green); }
+    .AMBER { background: var(--amber-bg); color: var(--amber); }
+    .RED { background: var(--red-bg); color: var(--red); }
+
+    .cam-img { width: 100%; display: block; background: #09090b; aspect-ratio: 16 / 10; object-fit: cover; }
+    .cam-body { padding: 14px; font-size: 0.8rem; }
+    .stats-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .alert-pill { background: var(--red-bg); color: var(--red); border-radius: 8px; padding: 7px 10px; font-size: 0.76rem; margin-bottom: 10px; font-weight: 600; }
+
+    .control-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding-top: 9px; margin-top: 9px; border-top: 1px solid var(--border); }
+    .control-row span { font-size: 0.72rem; color: var(--muted); font-weight: 500; margin-right: 2px; }
+    .mini-btn { background: var(--tile); color: var(--ink); border: 1px solid var(--border); border-radius: 7px; padding: 4px 9px; font-size: 0.72rem; font-weight: 600; cursor: pointer; }
+    .mini-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+    input[type="range"] { flex: 1; accent-color: var(--brand); }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 820px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 1rem; font-weight: 700; }
+    .modal-tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .canvas-wrap { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #09090b; }
+    canvas#zone-canvas { width: 100%; height: auto; display: block; cursor: crosshair; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/dashboard">
+        <div class="brand-mark">P</div>
+        <h1>Nagpur Parking</h1>
+      </a>
+      <nav class="nav">
+        <a href="/dashboard">Overview</a>
+        <a class="active" href="/cameras">Cameras</a>
+        <a href="/alerts">Alerts &amp; Staff</a>
+        <a href="/architecture">Architecture &amp; Cost</a>
+        <a class="driver-pill" href="/">Driver App ↗</a>
+        <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <h2>Live Street Cameras</h2>
+      <div class="seg">
+        <button class="seg-btn active" data-cv="annotated" onclick="setCvMode('annotated')">Normal View</button>
+        <button class="seg-btn" data-cv="edges" onclick="setCvMode('edges')">Highlight Cars</button>
+      </div>
+    </div>
+
+    <div class="cam-grid" id="cam-grid"></div>
+  </main>
+
+  <div class="modal-backdrop" id="zone-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="zm-title">Draw Parking Spots</h3>
+        <button class="mini-btn" onclick="closeZoneEditor()">Close</button>
+      </div>
+      <div class="modal-tools">
+        <span style="font-size:0.74rem;color:var(--muted)">Box Type:</span>
+        <button class="mini-btn active" data-zt="4w" onclick="setDrawType('4w', this)">Car Spot</button>
+        <button class="mini-btn" data-zt="2w" onclick="setDrawType('2w', this)">2-Wheeler Spot</button>
+        <button class="mini-btn" data-zt="driveway" onclick="setDrawType('driveway', this)">House Gate</button>
+        <button class="mini-btn" data-zt="main_kerb" onclick="setDrawType('main_kerb', this)">Main Road</button>
+        <span style="margin-left:auto;font-size:0.74rem;color:var(--muted)" id="zm-count">0 boxes</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="zone-canvas" width="800" height="500"></canvas>
+      </div>
+      <div class="modal-tools" style="margin-top:12px;margin-bottom:0">
+        <button class="mini-btn" onclick="undoZone()">Undo Last</button>
+        <button class="mini-btn" onclick="clearZones()">Clear All</button>
+        <button class="mini-btn" onclick="resetDefaultZones()">Restore Default</button>
+        <button class="mini-btn active" style="margin-left:auto" onclick="saveDrawnZones()">Save Spots</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle("dark", dark);
+      document.getElementById("theme-btn").textContent = dark ? "Light" : "Dark";
+      localStorage.setItem("np_theme", dark ? "dark" : "light");
+    }
+    function toggleTheme() {
+      applyTheme(!document.documentElement.classList.contains("dark"));
+    }
+    if (localStorage.getItem("np_theme") === "dark") applyTheme(true);
+
+    let cvMode = "annotated";
+
+    function setCvMode(next) {
+      cvMode = next;
+      document.querySelectorAll("[data-cv]").forEach(b => b.classList.toggle("active", b.dataset.cv === cvMode));
+      refreshCameras();
+    }
+
+    function statusLabel(c) {
+      return c === "GREEN" ? "Open" : c === "AMBER" ? "Filling" : "Full";
+    }
+
+    async function seekLane(lane_id, frame_index) {
+      await fetch(`/api/lanes/${lane_id}/seek`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ frame_index: parseInt(frame_index, 10) })
+      });
+      refreshCameras();
+    }
+
+    async function setOverride(lane_id, mode) {
+      await fetch("/api/attendant-override", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lane_id, mode })
+      });
+      refreshCameras();
+    }
+
+    function uploadMedia(lane_id) {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "video/*,image/*";
+      input.onchange = async () => {
+        if (!input.files || !input.files[0]) return;
+        const fd = new FormData();
+        fd.append("file", input.files[0]);
+        await fetch(`/api/lanes/${lane_id}/upload-frame`, { method: "POST", body: fd });
+        refreshCameras();
+      };
+      input.click();
+    }
+
+    async function connectRtsp(lane_id) {
+      const url = window.prompt("Paste your live street camera link:");
+      if (!url) return;
+      const res = await fetch(`/api/lanes/${lane_id}/set-rtsp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rtsp_url: url })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        window.alert(err.detail || "Invalid camera link");
+      }
+      refreshCameras();
+    }
+
+    async function resetVideo(lane_id) {
+      await fetch(`/api/lanes/${lane_id}/reset-video`, { method: "POST" });
+      refreshCameras();
+    }
+
+    async function refreshCameras() {
+      const res = await fetch("/api/lanes");
+      const data = await res.json();
+      const grid = document.getElementById("cam-grid");
+      const ts = Date.now();
+
+      if (grid.children.length === 0) {
+        data.lanes.forEach(lane => {
+          const card = document.createElement("div");
+          card.className = "cam-card";
+          card.innerHTML = `
+            <div class="cam-head">
+              <h3>${lane.name.en}</h3>
+              <span class="status-pill ${lane.beacon_color}" id="badge-${lane.lane_id}"><span class="dot"></span>${statusLabel(lane.beacon_color)}</span>
+            </div>
+            <img class="cam-img" id="img-${lane.lane_id}" src="/api/lanes/${lane.lane_id}/frame.jpg?mode=${cvMode}&t=${ts}" alt="${lane.name.en}" />
+            <div class="cam-body">
+              <div class="stats-row">
+                <span id="stats-${lane.lane_id}"></span>
+              </div>
+              <div class="alert-pill" id="alert-${lane.lane_id}" style="display:none">
+                Gate Alert: Vehicle blocking driveway
+              </div>
+              <div class="control-row">
+                <span>Time</span>
+                <input id="seek-${lane.lane_id}" type="range" min="0" max="${Math.max(1, lane.total_frames - 1)}" value="${lane.frame_index}" onchange="seekLane('${lane.lane_id}', this.value)" />
+                <button class="mini-btn" onclick="seekLane('${lane.lane_id}', -1)">Live</button>
+              </div>
+              <div class="control-row" id="ov-${lane.lane_id}">
+                <span>Guard</span>
+                <button class="mini-btn" data-mode="auto" onclick="setOverride('${lane.lane_id}','auto')">Auto</button>
+                <button class="mini-btn" data-mode="force_open" onclick="setOverride('${lane.lane_id}','force_open')">Open</button>
+                <button class="mini-btn" data-mode="force_full" onclick="setOverride('${lane.lane_id}','force_full')">Full</button>
+              </div>
+              <div class="control-row">
+                <span>Source</span>
+                <button class="mini-btn" onclick="uploadMedia('${lane.lane_id}')">Upload</button>
+                <button class="mini-btn" onclick="connectRtsp('${lane.lane_id}')">Camera Link</button>
+                <button class="mini-btn" onclick="openZoneEditor('${lane.lane_id}')">Edit Spots</button>
+                <button class="mini-btn" onclick="resetVideo('${lane.lane_id}')">Reset</button>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      data.lanes.forEach(lane => {
+        const badge = document.getElementById(`badge-${lane.lane_id}`);
+        badge.className = `status-pill ${lane.beacon_color}`;
+        badge.innerHTML = `<span class="dot"></span>${statusLabel(lane.beacon_color)}`;
+
+        document.getElementById(`img-${lane.lane_id}`).src = `/api/lanes/${lane.lane_id}/frame.jpg?mode=${cvMode}&t=${ts}`;
+        document.getElementById(`stats-${lane.lane_id}`).textContent =
+          `Cars ${lane.free_4w}/${lane.total_4w} free • 2-Wheelers ${lane.free_2w}/${lane.total_2w} free`;
+
+        const slider = document.getElementById(`seek-${lane.lane_id}`);
+        if (slider) {
+          slider.max = Math.max(1, lane.total_frames - 1);
+          slider.value = lane.frame_index;
+        }
+
+        document.getElementById(`alert-${lane.lane_id}`).style.display = lane.driveway_blocked ? "block" : "none";
+        document.getElementById(`ov-${lane.lane_id}`).querySelectorAll(".mini-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.mode === lane.override_mode);
+        });
+      });
+    }
+
+    refreshCameras();
+    setInterval(refreshCameras, 1800);
+
+    // Interactive Click-and-Drag Spot Calibrator
+    let editLaneId = null;
+    let drawType = "4w";
+    let drawnBoxes = [];
+    let bgImg = null;
+    let dragStart = null;
+    let dragCurrent = null;
+    const zCanvas = document.getElementById("zone-canvas");
+    const zCtx = zCanvas.getContext("2d");
+
+    function setDrawType(next, btn) {
+      drawType = next;
+      document.querySelectorAll("[data-zt]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    async function openZoneEditor(laneId) {
+      editLaneId = laneId;
+      document.getElementById("zm-title").textContent = `Draw Spots — ${laneId} (drag boxes on image)`;
+      const zRes = await fetch(`/api/lanes/${laneId}/zones`);
+      const zData = await zRes.json();
+      zCanvas.width = zData.frame_width;
+      zCanvas.height = zData.frame_height;
+      drawnBoxes = zData.zones.map(z => ({ ...z }));
+
+      bgImg = new Image();
+      bgImg.onload = () => {
+        renderZoneCanvas();
+        document.getElementById("zone-modal").classList.add("open");
+      };
+      bgImg.src = `/api/lanes/${laneId}/raw.jpg?t=${Date.now()}`;
+    }
+
+    function closeZoneEditor() {
+      document.getElementById("zone-modal").classList.remove("open");
+      editLaneId = null;
+    }
+
+    function renderZoneCanvas() {
+      if (!bgImg) return;
+      zCtx.clearRect(0, 0, zCanvas.width, zCanvas.height);
+      zCtx.drawImage(bgImg, 0, 0, zCanvas.width, zCanvas.height);
+
+      const colors = { "4w": "#10b981", "2w": "#38bdf8", "driveway": "#f59e0b", "main_kerb": "#ef4444" };
+      drawnBoxes.forEach(b => {
+        zCtx.strokeStyle = colors[b.zone_type] || "#10b981";
+        zCtx.lineWidth = 2;
+        zCtx.strokeRect(b.x, b.y, b.w, b.h);
+      });
+
+      if (dragStart && dragCurrent) {
+        const x = Math.min(dragStart.x, dragCurrent.x);
+        const y = Math.min(dragStart.y, dragCurrent.y);
+        const w = Math.abs(dragCurrent.x - dragStart.x);
+        const h = Math.abs(dragCurrent.y - dragStart.y);
+        zCtx.strokeStyle = "#ffffff";
+        zCtx.lineWidth = 2;
+        zCtx.setLineDash([5, 4]);
+        zCtx.strokeRect(x, y, w, h);
+        zCtx.setLineDash([]);
+      }
+      document.getElementById("zm-count").textContent = `${drawnBoxes.length} boxes`;
+    }
+
+    function canvasPoint(evt) {
+      const rect = zCanvas.getBoundingClientRect();
+      return {
+        x: Math.round(((evt.clientX - rect.left) / rect.width) * zCanvas.width),
+        y: Math.round(((evt.clientY - rect.top) / rect.height) * zCanvas.height)
+      };
+    }
+
+    zCanvas.addEventListener("mousedown", e => {
+      dragStart = canvasPoint(e);
+      dragCurrent = dragStart;
+    });
+    zCanvas.addEventListener("mousemove", e => {
+      if (!dragStart) return;
+      dragCurrent = canvasPoint(e);
+      renderZoneCanvas();
+    });
+    zCanvas.addEventListener("mouseup", e => {
+      if (!dragStart) return;
+      const end = canvasPoint(e);
+      const x = Math.min(dragStart.x, end.x);
+      const y = Math.min(dragStart.y, end.y);
+      const w = Math.abs(end.x - dragStart.x);
+      const h = Math.abs(end.y - dragStart.y);
+      dragStart = null;
+      dragCurrent = null;
+      if (w >= 12 && h >= 12) {
+        drawnBoxes.push({
+          zone_id: `Z-${drawnBoxes.length + 1}`,
+          zone_type: drawType,
+          x,
+          y,
+          w,
+          h
+        });
+      }
+      renderZoneCanvas();
+    });
+
+    function undoZone() {
+      drawnBoxes.pop();
+      renderZoneCanvas();
+    }
+
+    function clearZones() {
+      drawnBoxes = [];
+      renderZoneCanvas();
+    }
+
+    async function saveDrawnZones() {
+      if (!editLaneId || drawnBoxes.length === 0) {
+        window.alert("Draw at least one box first.");
+        return;
+      }
+      await fetch(`/api/lanes/${editLaneId}/zones`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ zones: drawnBoxes })
+      });
+      closeZoneEditor();
+      refreshCameras();
+    }
+
+    async function resetDefaultZones() {
+      if (!editLaneId) return;
+      await fetch(`/api/lanes/${editLaneId}/reset-zones`, { method: "POST" });
+      closeZoneEditor();
+      refreshCameras();
+    }
+  </script>
+</body>
+</html>

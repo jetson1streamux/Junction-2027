@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Street Entrance Sign — Nagpur Smart Parking</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .top-links {
+      margin-bottom: 18px;
+      display: flex;
+      gap: 16px;
+      font-size: 0.86rem;
+    }
+    .top-links a { color: #38bdf8; text-decoration: none; font-weight: 600; }
+
+    .sign-board {
+      width: 100%;
+      max-width: 440px;
+      background: #0b1120;
+      border: 6px solid #334155;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    .nmc-header {
+      background: #0f766e;
+      color: #f0fdfa;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+    .lane-name { font-size: 1.32rem; font-weight: 800; margin-bottom: 4px; }
+    .lane-dist { font-size: 0.9rem; color: #94a3b8; margin-bottom: 20px; }
+
+    .lights {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 18px;
+      background: #020617;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid #1e293b;
+    }
+    .led {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      opacity: 0.16;
+      border: 2px solid #334155;
+      transition: all 0.25s ease;
+    }
+    .led.green { background: #22c55e; }
+    .led.amber { background: #f59e0b; }
+    .led.red { background: #ef4444; }
+    .led.on { opacity: 1; box-shadow: 0 0 26px currentColor; }
+    .led.green.on { color: #22c55e; }
+    .led.amber.on { color: #f59e0b; }
+    .led.red.on { color: #ef4444; }
+
+    .status-banner {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .slot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .slot-box {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .slot-val { font-size: 1.65rem; font-weight: 800; color: #4ade80; }
+    .slot-lbl { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+    .footnote { margin-top: 16px; font-size: 0.76rem; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="top-links">
+    <a href="/">← Driver View</a>
+    <a href="/dashboard">City Console</a>
+  </div>
+
+  <div class="sign-board">
+    <div class="nmc-header">NMC &amp; NAGPUR TRAFFIC POLICE • LEGAL PARKING</div>
+    <div class="lane-name" id="lane-name">Loading...</div>
+    <div class="lane-dist" id="lane-dist"></div>
+
+    <div class="lights">
+      <div class="led green" id="led-green" title="Open"></div>
+      <div class="led amber" id="led-amber" title="Filling"></div>
+      <div class="led red" id="led-red" title="Full"></div>
+    </div>
+
+    <div class="status-banner" id="status-banner">CHECKING...</div>
+
+    <div class="slot-grid">
+      <div class="slot-box">
+        <div class="slot-val" id="free-4w">-</div>
+        <div class="slot-lbl">CAR SPOTS OPEN</div>
+      </div>
+      <div class="slot-box">
+        <div class="slot-val" id="free-2w">-</div>
+        <div class="slot-lbl">TWO-WHEELER SPOTS</div>
+      </div>
+    </div>
+    <div class="footnote">Solar street-corner sign • No phone needed while driving</div>
+  </div>
+
+  <script>
+    const laneId = window.location.pathname.split("/").pop();
+
+    async function refreshBeacon() {
+      const res = await fetch(`/api/lanes/${laneId}`);
+      if (!res.ok) return;
+      const { lane } = await res.json();
+
+      document.getElementById("lane-name").textContent = lane.name.en;
+      document.getElementById("lane-dist").textContent =
+        `${lane.distance_m}m inside off ${lane.main_street} (${lane.walk_minutes} min walk)`;
+      document.getElementById("free-4w").textContent = `${lane.free_4w}`;
+      document.getElementById("free-2w").textContent = `${lane.free_2w}`;
+
+      const g = document.getElementById("led-green");
+      const a = document.getElementById("led-amber");
+      const r = document.getElementById("led-red");
+      [g, a, r].forEach(el => el.classList.remove("on"));
+
+      const banner = document.getElementById("status-banner");
+      if (lane.beacon_color === "GREEN") {
+        g.classList.add("on");
+        banner.textContent = "PARKING OPEN";
+        banner.style.color = "#4ade80";
+      } else if (lane.beacon_color === "AMBER") {
+        a.classList.add("on");
+        banner.textContent = "FEW SPOTS LEFT";
+        banner.style.color = "#fbbf24";
+      } else {
+        r.classList.add("on");
+        banner.textContent = "LANE FULL";
+        banner.style.color = "#f87171";
+      }
+    }
+
+    refreshBeacon();
+    setInterval(refreshBeacon, 2000);
+  </script>
+</body>
+</html>

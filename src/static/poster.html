@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Printable Shop &amp; Street QR Sign — Nagpur Parking</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-green { background: #0f766e; }
+
+    .poster {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border: 6px solid #0f766e;
+      border-radius: 18px;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+    .nmc-bar {
+      background: #0f172a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .p-badge {
+      display: inline-block;
+      background: #16a34a;
+      color: #fff;
+      font-size: 2rem;
+      font-weight: 900;
+      width: 54px;
+      height: 54px;
+      line-height: 54px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; color: #0f172a; }
+    .sub-mr { font-size: 1.02rem; font-weight: 700; color: #0f766e; margin-bottom: 4px; }
+    .sub-hi { font-size: 0.96rem; font-weight: 600; color: #475569; margin-bottom: 14px; }
+
+    .info-box {
+      background: #f0fdfa;
+      border: 2px dashed #0f766e;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .info-big { font-size: 1.15rem; font-weight: 800; color: #134e4a; }
+    .info-small { font-size: 0.86rem; color: #334155; margin-top: 3px; }
+
+    .qr-wrap {
+      display: inline-block;
+      padding: 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fff;
+      margin-bottom: 12px;
+    }
+    .qr-wrap img { width: 215px; height: 215px; display: block; }
+    .scan-cta { font-size: 1rem; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+    .scan-sub { font-size: 0.84rem; color: #475569; margin-bottom: 14px; }
+
+    .footer-note {
+      border-top: 1px solid #cbd5e1;
+      padding-top: 10px;
+      font-size: 0.78rem;
+      color: #475569;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      .poster { box-shadow: none; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a class="btn" href="/dashboard">← City Console</a>
+    <a class="btn" href="/">Driver View</a>
+    <button class="btn btn-green" onclick="window.print()">Print Shop / Street Sign</button>
+  </div>
+
+  <div class="poster">
+    <div class="nmc-bar">NAGPUR MUNICIPAL CORPORATION &amp; TRAFFIC POLICE • LEGAL PARKING</div>
+    <div class="p-badge">P</div>
+    <h1 id="lane-en">Loading...</h1>
+    <div class="sub-mr" id="lane-mr"></div>
+    <div class="sub-hi" id="lane-hi"></div>
+
+    <div class="info-box">
+      <div class="info-big" id="walk-info">55m inside • 2 min walk to Main Road</div>
+      <div class="info-small">Legal Parking • No Towing • Spaces for Bikes &amp; Cars</div>
+    </div>
+
+    <div class="qr-wrap">
+      <img id="qr-img" alt="Scan to check live free parking spots" />
+    </div>
+
+    <div class="scan-cta">SCAN WITH PHONE CAMERA TO SEE FREE SPOTS</div>
+    <div class="scan-sub">रिकामी जागा पाहण्यासाठी स्कॅन करा • खाली जगह देखने के लिए स्कैन करें</div>
+
+    <div class="footer-note">
+      Please keep red-painted house &amp; shop gates clear at all times.
+    </div>
+  </div>
+
+  <script>
+    const laneId = window.location.pathname.split("/").pop();
+    document.getElementById("qr-img").src = `/api/lanes/${laneId}/qr.png`;
+
+    fetch(`/api/lanes/${laneId}`)
+      .then(r => r.json())
+      .then(({ lane }) => {
+        document.getElementById("lane-en").textContent = lane.name.en;
+        document.getElementById("lane-mr").textContent = lane.name.mr;
+        document.getElementById("lane-hi").textContent = lane.name.hi;
+        document.getElementById("walk-info").textContent =
+          `${lane.distance_m}m off ${lane.main_street} • ${lane.walk_minutes} min walk`;
+      });
+  </script>
+</body>
+</html>

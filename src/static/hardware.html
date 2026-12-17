@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Architecture &amp; Cost — Nagpur Parking</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --tile: #f4f4f5;
+      --nav-bg: rgba(255, 255, 255, 0.85);
+      --ink: #09090b;
+      --muted: #71717a;
+      --border: rgba(9, 9, 11, 0.08);
+      --brand: #0d9488;
+      --green: #059669;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --amber: #d97706;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+    }
+    html.dark {
+      --bg: #09090b;
+      --surface: #111114;
+      --tile: #18181b;
+      --nav-bg: rgba(17, 17, 20, 0.85);
+      --ink: #fafafa;
+      --muted: #a1a1aa;
+      --border: rgba(255, 255, 255, 0.09);
+      --brand: #14b8a6;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+
+    .topbar { position: sticky; top: 0; z-index: 20; background: var(--nav-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 20px; }
+    .topbar-inner { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 800; font-size: 0.9rem; display: grid; place-items: center; }
+    .brand h1 { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.02em; }
+
+    .nav { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .nav a { color: var(--muted); text-decoration: none; padding: 6px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; }
+    .nav a:hover { color: var(--ink); background: var(--tile); }
+    .nav a.active { color: var(--ink); background: var(--tile); }
+    .nav a.driver-pill { background: var(--ink); color: var(--bg); margin-left: 6px; }
+    .theme-btn { background: var(--tile); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 24px 20px 44px; }
+    .page-head { margin-bottom: 18px; }
+    .page-head h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .page-head p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); font-weight: 500; }
+    .kpi-value { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-note { font-size: 0.74rem; color: var(--brand); margin-top: 3px; font-weight: 500; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .card-head h3 { font-size: 0.94rem; font-weight: 600; }
+
+    .flow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .flow-box { background: var(--tile); border-radius: 12px; padding: 14px; }
+    .step-num { display: inline-block; color: var(--brand); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .flow-box h4 { font-size: 0.88rem; margin-bottom: 4px; }
+    .flow-box p { font-size: 0.76rem; color: var(--muted); }
+
+    .binary-box {
+      background: var(--tile);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+    .bits {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--brand);
+      word-break: break-all;
+      margin-top: 2px;
+    }
+
+    .bar-row { margin-bottom: 14px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
+    .bar-track { height: 10px; background: var(--tile); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-sub { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
+
+    .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+    .GREEN { background: var(--green-bg); color: var(--green); }
+    .AMBER { background: var(--amber-bg); color: var(--amber); }
+
+    .row-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    input { background: var(--tile); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.82rem; flex: 1; min-width: 220px; }
+    .btn-brand { background: var(--brand); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .btn-outline { background: var(--tile); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .muted { color: var(--muted); font-size: 0.78rem; }
+    .log-item { padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.79rem; display: flex; justify-content: space-between; gap: 10px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/dashboard">
+        <div class="brand-mark">P</div>
+        <h1>Nagpur Parking</h1>
+      </a>
+      <nav class="nav">
+        <a href="/dashboard">Overview</a>
+        <a href="/cameras">Cameras</a>
+        <a href="/alerts">Alerts &amp; Staff</a>
+        <a class="active" href="/architecture">Architecture &amp; Cost</a>
+        <a class="driver-pill" href="/">Driver App ↗</a>
+        <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <h2>Architecture, Latency &amp; Cost</h2>
+      <p>1 frame per second capture with binary spot detection and zero map API fees.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Capture Rate</div>
+        <div class="kpi-value" id="hw-fps">1 fps</div>
+        <div class="kpi-note">Skips 29 of 30 frames</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Measured Latency</div>
+        <div class="kpi-value" id="hw-ms">-</div>
+        <div class="kpi-note">Real time per lane frame</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Spots Per Camera</div>
+        <div class="kpi-value" id="hw-ratio">-</div>
+        <div class="kpi-note">Replaces road-buried sensors</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cloud &amp; Map Savings</div>
+        <div class="kpi-value" id="hw-saved">₹0 Maps</div>
+        <div class="kpi-note" id="hw-local-note">Vincenty GPS + on-device checks</div>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>Low-Latency Pipeline</h3>
+        <span class="status-pill GREEN">1 FPS → ROI → Binary Output</span>
+      </div>
+
+      <div class="flow-grid">
+        <div class="flow-box">
+          <span class="step-num">01 • CAPTURE</span>
+          <h4>1 Frame / Sec</h4>
+          <p>Grabs 1 frame every second on a low-cost Raspberry Pi, reducing CPU load by 97%.</p>
+        </div>
+        <div class="flow-box">
+          <span class="step-num">02 • ROI CROP</span>
+          <h4>Marked Bays Only</h4>
+          <p>Checks only the parking bay rectangles—ignoring sidewalks, trees, and sky.</p>
+        </div>
+        <div class="flow-box">
+          <span class="step-num">03 • BINARY OUTPUT</span>
+          <h4>0 = Free, 1 = Present</h4>
+          <p>Produces one bit per bay (~50 bytes total) instead of streaming heavy video.</p>
+        </div>
+        <div class="flow-box">
+          <span class="step-num">04 • ZERO-FEE GUIDE</span>
+          <h4>Built-In Coordinates</h4>
+          <p>Driver app computes WGS84 Vincenty distance &amp; bearing locally at ₹0 cost.</p>
+        </div>
+      </div>
+
+      <div class="binary-box">
+        <div>
+          <strong>Live Binary Output (Sitabuldi • 0 = Free, 1 = Occupied)</strong>
+          <div class="bits" id="live-bits">Loading...</div>
+        </div>
+        <div class="muted" id="live-bits-meta">Payload: - bytes</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>Cost Per Side Lane</h3>
+        <span class="status-pill GREEN">Up to 93% Cheaper</span>
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-label">
+          <span>Stage 1: Paint + QR Stickers + Guard Updates</span>
+          <span style="color:var(--green)">~₹2,500</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:4%;background:#10b981"></div></div>
+        <div class="bar-sub">Start immediately on 4 lanes in 1 week with zero cameras.</div>
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-label">
+          <span>Stage 2: 1 Camera + ₹6k Raspberry Pi + Corner Light</span>
+          <span style="color:var(--brand)">~₹9,500</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:10%;background:#0d9488"></div></div>
+        <div class="bar-sub">One box handles 3–4 nearby lanes at 1 frame/sec.</div>
+      </div>
+
+      <div class="bar-row" style="margin-bottom:0">
+        <div class="bar-label">
+          <span>Traditional Road Sensors (1 buried sensor per spot)</span>
+          <span style="color:#ef4444">₹1,40,000+</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:100%;background:#ef4444"></div></div>
+        <div class="bar-sub">Requires road cutting and battery maintenance on every street.</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:0">
+      <div class="card-head">
+        <h3>Optional Cloud Double-Check</h3>
+        <span class="status-pill AMBER" id="gem-badge">On-Device (Free)</span>
+      </div>
+      <p class="muted" style="margin-bottom:10px">
+        Optional second check only for glare/shadows or blocked-gate alerts.
+      </p>
+      <div class="row-form">
+        <input id="gem-key" type="password" placeholder="Optional Cloud Key" />
+        <button class="btn-brand" onclick="saveGemini()">Enable</button>
+        <button class="btn-outline" onclick="verifyNow()">Test Sitabuldi</button>
+      </div>
+      <div id="gem-log" class="muted">Running 100% on-device at zero cloud cost.</div>
+    </section>
+  </main>
+
+  <script>
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle("dark", dark);
+      document.getElementById("theme-btn").textContent = dark ? "Light" : "Dark";
+      localStorage.setItem("np_theme", dark ? "dark" : "light");
+    }
+    function toggleTheme() {
+      applyTheme(!document.documentElement.classList.contains("dark"));
+    }
+    if (localStorage.getItem("np_theme") === "dark") applyTheme(true);
+
+    async function refreshArchitecture() {
+      const [lanesRes, gemRes] = await Promise.all([
+        fetch("/api/lanes"),
+        fetch("/api/gemini/status")
+      ]);
+      const lanesData = await lanesRes.json();
+      const gem = await gemRes.json();
+
+      const totalBays = lanesData.lanes.reduce((acc, l) => acc + l.total_4w + l.total_2w, 0);
+      const perCam = Math.round(totalBays / Math.max(1, lanesData.lanes.length));
+
+      document.getElementById("hw-fps").textContent = `${lanesData.kpis.capture_fps} fps`;
+      document.getElementById("hw-ms").textContent = `${lanesData.kpis.avg_processing_ms} ms`;
+      document.getElementById("hw-ratio").textContent = `~${perCam} / cam`;
+      document.getElementById("hw-saved").textContent = `${gem.api_calls_saved_pct}%`;
+      document.getElementById("hw-local-note").textContent = `${gem.local_opencv_checks} free checks • ₹0 maps`;
+
+      const sit = lanesData.lanes[0];
+      if (sit && sit.binary_bits) {
+        const preview = sit.binary_bits.slice(0, 48) + (sit.binary_bits.length > 48 ? "..." : "");
+        const freeBits = (sit.binary_bits.match(/0/g) || []).length;
+        document.getElementById("live-bits").textContent = preview;
+        document.getElementById("live-bits-meta").textContent =
+          `${sit.binary_bits.length} spots (${freeBits} free) • ${Math.ceil(sit.binary_bits.length / 8)} bytes`;
+      }
+
+      const badge = document.getElementById("gem-badge");
+      badge.className = "status-pill " + (gem.configured ? "GREEN" : "AMBER");
+      badge.textContent = gem.configured ? `Active (${gem.gemini_api_calls})` : "On-Device (Free)";
+
+      const logEl = document.getElementById("gem-log");
+      logEl.innerHTML = gem.logs.length === 0
+        ? `<div class="muted">Running 100% on-device at zero cloud cost.</div>`
+        : gem.logs.map(l => `
+            <div class="log-item">
+              <div><strong>${l.lane_id}</strong> • ${l.zones}</div>
+              <div class="muted">${l.time} • ${l.status}</div>
+            </div>
+          `).join("");
+    }
+
+    async function saveGemini() {
+      const api_key = document.getElementById("gem-key").value.trim();
+      if (!api_key) return;
+      await fetch("/api/gemini/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ api_key, auto_verify: true })
+      });
+      refreshArchitecture();
+    }
+
+    async function verifyNow() {
+      const res = await fetch("/api/gemini/verify/sitabuldi-modi3", { method: "POST" });
+      if (!res.ok) {
+        window.alert("Enter a cloud key above first.");
+        return;
+      }
+      refreshArchitecture();
+    }
+
+    refreshArchitecture();
+    setInterval(refreshArchitecture, 2500);
+  </script>
+</body>
+</html>
